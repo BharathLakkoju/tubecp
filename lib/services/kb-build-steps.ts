@@ -28,6 +28,7 @@ import {
   saveChunk,
 } from "@/lib/store";
 import { upsertKbChunkVectors } from "@/lib/store/kb-vectors";
+import { ingestChunksToGval } from "@/lib/gval/sync";
 import type {
   KnowledgeBaseRecord,
   RankedVideo,
@@ -237,6 +238,11 @@ export async function writeVideoIndexForBuild(
 
   await registerVideoChunks(video.videoId, chunks.map((chunk) => chunk.id));
   await upsertKbChunkVectors(kbId, chunks);
+  try {
+    await ingestChunksToGval(kbId, chunks);
+  } catch (err) {
+    console.error(`gval ingest failed for ${kbId}/${videoId}:`, err);
+  }
 
   const result: VideoBuildResult = {
     videoId: video.videoId,

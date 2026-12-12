@@ -10,6 +10,7 @@ import {
   resolveChatVectorBackend,
   type ChatVectorBackend,
 } from "@/lib/store/vector-backend";
+import { retrieveFromGval } from "@/lib/gval/retrieve";
 import type { KnowledgeBaseRecord } from "@/lib/types";
 
 export const CHAT_RETRIEVAL_TOP_K = 8;
@@ -79,7 +80,23 @@ export async function retrieveKbChunks(
   question: string,
   topK = CHAT_RETRIEVAL_TOP_K
 ): Promise<KbRetrievalResult> {
-  const backend = resolveChatVectorBackend();
+  let backend = resolveChatVectorBackend();
+  if (backend === "gval") {
+    try {
+      const result = await retrieveFromGval(kb, question, topK);
+      return {
+        hits: result.hits,
+        embeddingMs: 0,
+        searchMs: result.searchMs,
+        backend,
+        embeddingCacheHit: false,
+      };
+    } catch (err) {
+      console.error("gval retrieval failed, falling back to vector index", err);
+      backend = "upstash";
+    }
+  }
+
   const embedStarted = Date.now();
   const { embedding, cacheHit } = await getOrCreateQuestionEmbedding(question, () =>
     generateEmbedding(question)

@@ -1,6 +1,7 @@
 import { isProduction } from "@/lib/env";
+import { hasGval } from "@/lib/gval/config";
 
-export type ChatVectorBackend = "upstash" | "redis";
+export type ChatVectorBackend = "upstash" | "redis" | "gval";
 
 export function hasUpstashVectorCredentials(): boolean {
   return Boolean(
@@ -10,7 +11,9 @@ export function hasUpstashVectorCredentials(): boolean {
 }
 
 export function chatVectorBackend(): ChatVectorBackend {
-  return process.env.CHAT_VECTOR_BACKEND === "redis" ? "redis" : "upstash";
+  const value = process.env.CHAT_VECTOR_BACKEND?.trim();
+  if (value === "redis" || value === "gval" || value === "upstash") return value;
+  return hasGval() ? "gval" : "upstash";
 }
 
 /**
@@ -26,6 +29,7 @@ export function redisVectorIndexWritesEnabled(): boolean {
 /** Search target for chat. Falls back to Redis IVF in production without Vector credentials. */
 export function resolveChatVectorBackend(): ChatVectorBackend {
   if (chatVectorBackend() === "redis") return "redis";
+  if (chatVectorBackend() === "gval" && hasGval()) return "gval";
   if (hasUpstashVectorCredentials() || !isProduction()) return "upstash";
   return "redis";
 }
