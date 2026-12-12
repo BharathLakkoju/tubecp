@@ -14,3 +14,11 @@ Apply these on every run:
 
 - [`.cursor/skills/ci-green/SKILL.md`](.cursor/skills/ci-green/SKILL.md): before committing or pushing, and whenever CI fails.
 - [`.cursor/skills/transcript-pipeline/SKILL.md`](.cursor/skills/transcript-pipeline/SKILL.md): whenever a change touches knowledge-base builds, transcripts, embeddings, chunk storage, queues, workers or `infra/`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

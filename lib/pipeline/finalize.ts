@@ -53,6 +53,12 @@ async function writeTerminalKnowledgeBase(kbId: string, persistent: boolean): Pr
       } catch (err) {
         console.error(`KB welcome message failed for ${kbId}:`, err);
       }
+      try {
+        const { evaluateKnowledgeBase } = await import("@/lib/gval/sync");
+        await evaluateKnowledgeBase(kbId);
+      } catch (err) {
+        console.error(`gval self-eval failed for ${kbId}:`, err);
+      }
     }
   }
 
